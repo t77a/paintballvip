@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAINTBALL.VIP — Душанбе</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;600;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #ff2d2d;
+            --primary-dark: #cc0000;
+            --accent: #ff6b00;
+            --dark: #0a0a0a;
+            --darker: #050505;
+            --gray: #1a1a1a;
+            --light: #f5f5f5;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--dark);
+            color: var(--light);
+            overflow-x: hidden;
+        }
+        
+        /* PRELOADER */
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--darker);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        
+        .preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        
+        .preloader-content {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            padding: 2rem;
+        }
+        
+        .muzzle-flash {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, #ff6b00 0%, #ff2d2d 30%, transparent 70%);
+            border-radius: 50%;
+            animation: flash 4s ease-out forwards;
+            z-index: 1;
+        }
+        
+        @keyframes flash {
+            0% { width: 0; height: 0; opacity: 0; }
+            15% { width: 300px; height: 300px; opacity: 0.9; }
+            25% { width: 200px; height: 200px; opacity: 0.7; }
+            35% { width: 250px; height: 250px; opacity: 0.5; }
+            50% { width: 400px; height: 400px; opacity: 0.2; }
+            100% { width: 500px; height: 500px; opacity: 0; }
+        }
+        
+        .preloader-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3.5rem;
+            color: var(--light);
+            letter-spacing: 0.2em;
+            position: relative;
+            z-index: 2;
+            animation: titleReveal 4s ease-out forwards;
+            text-shadow: 0 0 20px rgba(255, 45, 45, 0.5);
+            margin-bottom: 0.5rem;
+        }
+        
+        @keyframes titleReveal {
+            0% { opacity: 0; transform: scale(0.7); letter-spacing: 0.8em; }
+            25% { opacity: 1; transform: scale(1); letter-spacing: 0.2em; }
+            70% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(1.1); }
+        }
+        
+        .preloader-subtitle {
+            font-size: 1rem;
+            color: var(--primary);
+            letter-spacing: 0.4em;
+            margin-top: 0.5rem;
+            position: relative;
+            z-index: 2;
+            animation: subtitleFade 4s ease-out forwards;
+            text-transform: uppercase;
+        }
+        
+        @keyframes subtitleFade {
+            0% { opacity: 0; }
+            35% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        
+        .preloader-line {
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            margin: 1rem auto 0;
+            animation: lineExpand 4s ease-out forwards;
+        }
+        
+        @keyframes lineExpand {
+            0% { width: 0; opacity: 0; }
+            30% { width: 200px; opacity: 1; }
+            100% { width: 200px; opacity: 0; }
+        }
+        
+        .paint-splatter {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .splatter {
+            position: absolute;
+            border-radius: 50%;
+            animation: splatterAnim 4s ease-out forwards;
+        }
+        
+        @keyframes splatterAnim {
+            0% { transform: scale(0); opacity: 0; }
+            20% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+        
+        /* HEADER */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+            transition: background 0.3s ease;
+        }
+        
+        .header.scrolled {
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .lang-switcher {
+            display: flex;
+            gap: 0.5rem;
+            position: fixed;
+            top: 1.5rem;
+            left: 3rem;
+            z-index: 1002;
+        }
+        
+        .lang-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: var(--light);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        
+        .lang-btn:hover, .lang-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .burger-menu {
+            position: fixed;
+            top: 1.5rem;
+            right: 3rem;
+            z-index: 1002;
+            cursor: pointer;
+            width: 40px;
+            height: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: auto;
+        }
+        
+        .burger-line {
+            width: 100%;
+            height: 3px;
+            background: var(--light);
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+        
+        .burger-menu.active .burger-line:nth-child(1) {
+            transform: rotate(45deg) translate(10px, 10px);
+        }
+        
+        .burger-menu.active .burger-line:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .burger-menu.active .burger-line:nth-child(3) {
+            transform: rotate(-45deg) translate(10px, -10px);
+        }
+        
+        /* NAVIGATION */
+        .nav-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+            pointer-events: none;
+        }
+        
+        .nav-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        
+        .nav-menu {
+            list-style: none;
+            text-align: center;
+        }
+        
+        .nav-menu li {
+            margin: 1.5rem 0;
+            overflow: hidden;
+        }
+        
+        .nav-menu a {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3.5rem;
+            color: var(--light);
+            text-decoration: none;
+            letter-spacing: 0.2em;
+            transition: color 0.3s ease;
+            display: inline-block;
+            transform: translateY(100%);
+            transition: transform 0.5s ease, color 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .nav-overlay.active .nav-menu a {
+            transform: translateY(0);
+        }
+        
+        .nav-menu li:nth-child(1) a { transition-delay: 0.1s; }
+        .nav-menu li:nth-child(2) a { transition-delay: 0.15s; }
+        .nav-menu li:nth-child(3) a { transition-delay: 0.2s; }
+        .nav-menu li:nth-child(4) a { transition-delay: 0.25s; }
+        .nav-menu li:nth-child(5) a { transition-delay: 0.3s; }
+        .nav-menu li:nth-child(6) a { transition-delay: 0.35s; }
+        
+        .nav-menu a:hover {
+            color: var(--primary);
+        }
+        
+        /* HERO */
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://image.qwenlm.ai/public_source/9bf0b14b-250c-4c99-a16f-e7e5b7fd8565/126b8ed64-f333-4f9e-960c-45ab30231ff8.png') center/cover;
+            animation: heroZoom 20s ease-in-out infinite;
+        }
+        
+        @keyframes heroZoom {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(255,45,45,0.3) 100%);
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 0 2rem;
+        }
+        
+        .hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 8rem;
+            letter-spacing: 0.1em;
+            line-height: 1;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 40px rgba(255, 45, 45, 0.5);
+            animation: heroTitleAnim 1s ease-out;
+        }
+        
+        @keyframes heroTitleAnim {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero-subtitle {
+            font-size: 1.5rem;
+            letter-spacing: 0.3em;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            animation: heroSubAnim 1s ease-out 0.3s both;
+        }
+        
+        @keyframes heroSubAnim {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .hero-btn {
+            display: inline-block;
+            padding: 1.2rem 3rem;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            border: 2px solid var(--primary);
+            animation: heroBtnAnim 1s ease-out 0.6s both;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        @keyframes heroBtnAnim {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero-btn:hover {
+            background: transparent;
+            transform: scale(1.05);
+        }
+        
+        /* SECTIONS */
+        section {
+            padding: 6rem 3rem;
+            position: relative;
+        }
+        
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            letter-spacing: 0.1em;
+        }
+        
+        .section-subtitle {
+            text-align: center;
+            color: var(--primary);
+            letter-spacing: 0.3em;
+            font-size: 0.9rem;
+            margin-bottom: 4rem;
+            text-transform: uppercase;
+        }
+        
+        /* GAMES */
+        .games {
+            background: var(--darker);
+        }
+        
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .game-card {
+            position: relative;
+            height: 400px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .game-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .game-card:hover img {
+            transform: scale(1.1);
+        }
+        
+        .game-card-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+        }
+        
+        .game-card-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 0.1em;
+        }
+        
+        .game-card-desc {
+            font-size: 0.9rem;
+            color: #ccc;
+            margin-top: 0.5rem;
+        }
+        
+        /* PRICING */
+        .pricing {
+            background: var(--dark);
+        }
+        
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .pricing-card {
+            background: var(--gray);
+            padding: 3rem 2rem;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pricing-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .pricing-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+        }
+        
+        .pricing-card.featured {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+        
+        .pricing-card.featured::before {
+            transform: scaleX(1);
+        }
+        
+        .pricing-name {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+        
+        .pricing-price {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .pricing-period {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+        
+        .pricing-features {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+        
+        .pricing-features li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.9rem;
+        }
+        
+        .pricing-btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .pricing-btn:hover {
+            background: var(--accent);
+        }
+        
+        /* GALLERY */
+        .gallery {
+            background: var(--darker);
+        }
+        
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 1;
+            cursor: pointer;
+        }
+        
+        .gallery-item:nth-child(1) {
+            grid-column: span 2;
+            grid-row: span 2;
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+        
+        .gallery-item-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 45, 45, 0);
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .gallery-item:hover .gallery-item-overlay {
+            background: rgba(255, 45, 45, 0.3);
+        }
+        
+        /* REVIEWS */
+        .reviews {
+            background: var(--dark);
+        }
+        
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .review-card {
+            background: var(--gray);
+            padding: 2rem;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .review-text {
+            font-style: italic;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        
+        .review-author {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .review-stars {
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+        
+        /* ABOUT */
+        .about {
+            background: var(--darker);
+            display: flex;
+            align-items: center;
+            gap: 4rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .about-image {
+            flex: 1;
+            height: 500px;
+            overflow: hidden;
+        }
+        
+        .about-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .about-content {
+            flex: 1;
+        }
+        
+        .about-content h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .about-content p {
+            line-height: 1.8;
+            margin-bottom: 1rem;
+            color: #ccc;
+        }
+        
+        /* CONTACTS */
+        .contacts {
+            background: var(--dark);
+            text-align: center;
+        }
+        
+        .contacts-info {
+            max-width: 600px;
+            margin: 0 auto 3rem;
+        }
+        
+        .contacts-item {
+            margin: 1.5rem 0;
+            font-size: 1.1rem;
+        }
+        
+        .contacts-item strong {
+            color: var(--primary);
+            display: block;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-size: 0.9rem;
+        }
+        
+        .social-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .social-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            background: var(--gray);
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .social-btn:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+        
+        .social-btn.telegram:hover {
+            background: #0088cc;
+        }
+        
+        .social-btn.whatsapp:hover {
+            background: #25d366;
+        }
+        
+        /* BOOKING MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            padding: 2rem;
+            pointer-events: none;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        
+        .modal {
+            background: var(--gray);
+            padding: 3rem;
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--light);
+            font-size: 2rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        
+        .modal h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            letter-spacing: 0.1em;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            background: var(--dark);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--light);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .submit-btn:hover {
+            background: var(--accent);
+        }
+        
+        .thank-you {
+            text-align: center;
+            display: none;
+        }
+        
+        .thank-you.active {
+            display: block;
+        }
+        
+        .thank-you h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        
+        /* FOOTER */
+        .footer {
+            background: var(--darker);
+            padding: 2rem 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .footer-logo {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: white;
+        }
+        
+        .footer-text {
+            font-size: 0.9rem;
+            color: #888;
+        }
+        
+        .footer-text span {
+            color: var(--light);
+        }
+        
+        /* FLOATING BUTTONS */
+        .floating-buttons {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            z-index: 100;
+        }
+        
+        .float-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: white;
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .float-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .float-btn.telegram {
+            background: #0088cc;
+        }
+        
+        .float-btn.whatsapp {
+            background: #25d366;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 4rem;
+            }
+            
+            .section-title {
+                font-size: 2.5rem;
+            }
+            
+            .nav-menu a {
+                font-size: 2.5rem;
+            }
+            
+            .lang-switcher {
+                left: 1rem;
+            }
+            
+            .burger-menu {
+                right: 1rem;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+            
+            section {
+                padding: 4rem 1.5rem;
+            }
+            
+            .about {
+                flex-direction: column;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .gallery-item:nth-child(1) {
+                grid-column: span 2;
+            }
+            
+            .footer {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .preloader-title {
+                font-size: 2.5rem;
+            }
+        }
+        
+        /* SCROLL ANIMATIONS */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- PRELOADER -->
+    <div class="preloader" id="preloader">
+        <div class="muzzle-flash"></div>
+        <div class="paint-splatter" id="splatterContainer"></div>
+        <div class="preloader-content">
+            <div class="preloader-title">PAINTBALL.VIP</div>
+            <div class="preloader-line"></div>
+            <div class="preloader-subtitle">ДУШАНБЕ</div>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header" id="header">
+        <div class="lang-switcher">
+            <button class="lang-btn active" data-lang="ru">RU</button>
+            <button class="lang-btn" data-lang="tj">TJ</button>
+            <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <div class="burger-menu" id="burgerMenu" role="button" aria-label="Menu" tabindex="0">
+            <div class="burger-line"></div>
+            <div class="burger-line"></div>
+            <div class="burger-line"></div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav class="nav-overlay" id="navOverlay">
+        <ul class="nav-menu">
+            <li><a href="#games" data-i18n="nav_games">ИГРЫ</a></li>
+            <li><a href="#pricing" data-i18n="nav_pricing">ТАРИФЫ</a></li>
+            <li><a href="#gallery" data-i18n="nav_gallery">ГАЛЕРЕЯ</a></li>
+            <li><a href="#reviews" data-i18n="nav_reviews">ОТЗЫВЫ</a></li>
+            <li><a href="#contacts" data-i18n="nav_contacts">КОНТАКТЫ</a></li>
+            <li><a href="#about" data-i18n="nav_about">О НАС</a></li>
+        </ul>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">PAINTBALL.VIP</h1>
+            <p class="hero-subtitle" data-i18n="hero_subtitle">ПОЧУВСТВУЙ СЕБЯ ПОБЕДИТЕЛЕМ</p>
+            <button class="hero-btn" onclick="openBooking()" data-i18n="hero_btn">ЗАБРОНИРОВАТЬ</button>
+        </div>
+    </section>
+
+    <!-- GAMES -->
+    <section class="games" id="games">
+        <h2 class="section-title fade-in" data-i18n="games_title">НАШИ ИГРЫ</h2>
+        <p class="section-subtitle fade-in" data-i18n="games_subtitle">Выбери свой стиль боя</p>
+        <div class="games-grid">
+            <div class="game-card fade-in">
+                <img src="https://image.qwenlm.ai/public_source/9bf0b14b-250c-4c99-a16f-e7e5b7fd8565/1c5e8af94-e774-4a41-af3d-f37b0b48b6cb.png" alt="Capture the Flag">
+                <div class="game-card-overlay">
+                    <h3 class="game-card-title" data-i18n="game1_title">ЗАХВАТ ФЛАГА</h3>
+                    <p class="game-card-desc" data-i18n="game1_desc">Командная игра на захват флага противника</p>
+                </div>
+            </div>
+            <div class="game-card fade-in">
+                <img src="https://image.qwenlm.ai/public_source/9bf0b14b-250c-4c99-a16f-e7e5b7fd8565/14daab448-94c7-4b44-9564-d460c1c6f566.png" alt="Deathmatch">
+                <div class="game-card-overlay">
+                    <h3 class="game-card-title" data-i18n="game2_title">ДЕТМАТЧ</h3>
+                    <p class="game-card-desc" data-i18n="game2_desc">Каждый сам за себя. Последний выживший побеждает</p>
+                </div>
+            </div>
+            <div class="game-card fade-in">
+                <img src="https://image.qwenlm.ai/public_source/9bf0b14b-250c-4c99-a16f-e7e5b7fd8565/1e594132a-4183-4dea-89ed-8ed4e65e4528.png" alt="Team Battle">
+                <div class="game-card-overlay">
+                    <h3 class="game-card-title" data-i18n="game3_title">КОМАНДНЫЙ БОЙ</h3>
+                    <p class="game-card-desc" data-i18n="game3_desc">Тактические сражения команда на команду</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="pricing" id="pricing">
+        <h2 class="section-title fade-in" data-i18n="pricing_title">ТАРИФЫ</h2>
+        <p class="section-subtitle fade-in" data-i18n="pricing_subtitle">Выбери подходящий пакет</p>
+        <div class="pricing-grid">
+            <div class="pricing-card fade-in">
+                <h3 class="pricing-name" data-i18n="price1_name">СТАНДАРТ</h3>
+                <div class="pricing-price">150 TJS</div>
+                <div class="pricing-period" data-i18n="price1_period">1 час игры</div>
+                <ul class="pricing-features">
+                    <li data-i18n="price1_f1">Аренда маркера</li>
+                    <li data-i18n="price1_f2">Маска и защита</li>
+                    <li data-i18n="price1_f3">100 шаров</li>
+                    <li data-i18n="price1_f4">Инструктаж</li>
+                </ul>
+                <button class="pricing-btn" onclick="openBooking()" data-i18n="book_btn">ЗАБРОНИРОВАТЬ</button>
+            </div>
+            <div class="pricing-card featured fade-in">
+                <h3 class="pricing-name" data-i18n="price2_name">ПРЕМИУМ</h3>
+                <div class="pricing-price">350 TJS</div>
+                <div class="pricing-period" data-i18n="price2_period">3 часа игры</div>
+                <ul class="pricing-features">
+                    <li data-i18n="price2_f1">Аренда маркера</li>
+                    <li data-i18n="price2_f2">Полная экипировка</li>
+                    <li data-i18n="price2_f3">300 шаров</li>
+                    <li data-i18n="price2_f4">Инструктор</li>
+                    <li data-i18n="price2_f5">Фото/видео съёмка</li>
+                </ul>
+                <button class="pricing-btn" onclick="openBooking()" data-i18n="book_btn">ЗАБРОНИРОВАТЬ</button>
+            </div>
+            <div class="pricing-card fade-in">
+                <h3 class="pricing-name" data-i18n="price3_name">VIP</h3>
+                <div class="pricing-price">600 TJS</div>
+                <div class="pricing-period" data-i18n="price3_period">Весь день</div>
+                <ul class="pricing-features">
+                    <li data-i18n="price3_f1">Премиум маркер</li>
+                    <li data-i18n="price3_f2">Полная экипировка</li>
+                    <li data-i18n="price3_f3">Безлимит шаров</li>
+                    <li data-i18n="price3_f4">Персональный инструктор</li>
+                    <li data-i18n="price3_f5">Фото/видео + монтаж</li>
+                    <li data-i18n="price3_f6">Напитки и снеки</li>
+                </ul>
+                <button class="pricing-btn" onclick="openBooking()" data-i18n="book_btn">ЗАБРОНИРОВАТЬ</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="gallery" id="gallery">
+        <h2 class="section-title fade-in" data-i18n="gallery_title">ГАЛЕРЕЯ</h2>
+        <p class="section-subtitle fade-in" data-i18n="gallery_subtitle">Моменты наших игр</p>
+        <div class="gallery-grid">
+            <div class="gallery-item fade-in">
+                <img src="https://image.qwenlm.ai/public_source/9bf0b14b-250c-4c99-a16f-e7e5b7fd8565/137bdbad5-8f32-4ef2-b880-e7d7ddc8c9ed.png" alt="Gallery 1">
+                <div class="gallery-item-overlay"></div>
+            </div>
+            <div class="gallery-item fade-in">
+                <img src="https://image.qwenlm.ai/public_source/9bf0b14b-250c-4c99-a16f-e7e5b7fd8565/1d4f1fc2e-c23e-4b57-a55f-b4b8ad8c67cd.png" alt="Gallery 2">
+                <div class="gallery-item-overlay"></div>
+            </div>
+            <div class="gallery-item fade-in">
+                <img src="https://image.qwenlm.ai/public_source/9bf0b14b-250c-4c99-a16f-e7e5b7fd8565/198f27495-7dcc-421b-be28-da271e37aec7.png" alt="Gallery 3">
+                <div class="gallery-item-overlay"></div>
+            </div>
+            <div class="gallery-item fade-in">
+                <img src="https://image.qwenlm.ai/public_source/9bf0b14b-250c-4c99-a16f-e7e5b7fd8565/1f0078ccc-9571-4d6c-994d-e27be648e4f8.png" alt="Gallery 4">
+                <div class="gallery-item-overlay"></div>
+            </div>
+            <div class="gallery-item fade-in">
+                <img src="https://image.qwenlm.ai/public_source/9bf0b14b-250c-4c99-a16f-e7e5b7fd8565/15e947699-5c3d-40a1-b38e-9a03a61dec72.png" alt="Gallery 5">
+                <div class="gallery-item-overlay"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- REVIEWS -->
+    <section class="reviews" id="reviews">
+        <h2 class="section-title fade-in" data-i18n="reviews_title">ОТЗЫВЫ</h2>
+        <p class="section-subtitle fade-in" data-i18n="reviews_subtitle">Что говорят наши клиенты</p>
+        <div class="reviews-grid">
+            <div class="review-card fade-in">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text" data-i18n="review1_text">"Невероятные эмоции! Лучший пейнтбольный клуб в Душанбе. Обязательно вернёмся!"</p>
+                <div class="review-author">— Alisher K.</div>
+            </div>
+            <div class="review-card fade-in">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text" data-i18n="review2_text">"Отличная организация, профессиональные инструкторы. Провели день рождения — все в восторге!"</p>
+                <div class="review-author">— Madina R.</div>
+            </div>
+            <div class="review-card fade-in">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text" data-i18n="review3_text">"Крутая атмосфера, современное оборудование. Рекомендую всем любителям экстрима!"</p>
+                <div class="review-author">— Farrukh S.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about" id="about">
+        <div class="about-image fade-in">
+            <img src="https://image.qwenlm.ai/public_source/9bf0b14b-250c-4c99-a16f-e7e5b7fd8565/1c5e8af94-e774-4a41-af3d-f37b0b48b6cb.png" alt="About us">
+        </div>
+        <div class="about-content fade-in">
+            <h2 data-i18n="about_title">О НАС</h2>
+            <p data-i18n="about_p1">PAINTBALL.VIP — premier пейнтбольный клуб в Душанбе. Мы предлагаем незабываемые эмоции и адреналин для каждого.</p>
+            <p data-i18n="about_p2">Наш клуб оснащён современным оборудованием, профессиональными инструкторами и уникальными игровыми зонами.</p>
+            <p data-i18n="about_p3">Работаем 24/7 по предварительной записи. Адрес: Цирк, ориентир — супермаркет «Би-1».</p>
+        </div>
+    </section>
+
+    <!-- CONTACTS -->
+    <section class="contacts" id="contacts">
+        <h2 class="section-title fade-in" data-i18n="contacts_title">КОНТАКТЫ</h2>
+        <p class="section-subtitle fade-in" data-i18n="contacts_subtitle">Свяжитесь с нами</p>
+        <div class="contacts-info fade-in">
+            <div class="contacts-item">
+                <strong data-i18n="contacts_address_label">АДРЕС</strong>
+                <span data-i18n="contacts_address">Цирк, ориентир: супермаркет «Би-1»</span>
+            </div>
+            <div class="contacts-item">
+                <strong data-i18n="contacts_hours_label">ГРАФИК РАБОТЫ</strong>
+                <span data-i18n="contacts_hours">По записи 24/7</span>
+            </div>
+            <div class="contacts-item">
+                <strong data-i18n="contacts_phone_label">ТЕЛЕФОН</strong>
+                <span>+992 002 90 52 52</span>
+            </div>
+        </div>
+        <div class="social-buttons fade-in">
+            <a href="https://t.me/tilloew7" target="_blank" class="social-btn telegram">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18 1.897-.962 6.502-1.359 8.627-.168.9-.5 1.201-.82 1.23-.697.064-1.226-.461-1.901-.903-1.056-.692-1.653-1.123-2.678-1.799-1.185-.781-.417-1.21.258-1.911.177-.184 3.247-2.977 3.307-3.23.007-.032.015-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.139-5.062 3.345-.479.329-.913.489-1.302.481-.428-.009-1.252-.242-1.865-.442-.751-.244-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.831-2.529 6.998-3.015 3.333-1.386 4.025-1.627 4.477-1.635.099-.002.321.023.465.141.121.099.154.232.17.325.015.093.034.305.019.471z"/></svg>
+                Telegram
+            </a>
+            <a href="https://wa.me/992200305172" target="_blank" class="social-btn whatsapp">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                WhatsApp
+            </a>
+        </div>
+    </section>
+
+    <!-- BOOKING MODAL -->
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeBooking()" aria-label="Close">×</button>
+            <div id="bookingForm">
+                <h2 data-i18n="booking_title">БРОНИРОВАНИЕ</h2>
+                <form onsubmit="submitBooking(event)">
+                    <div class="form-group">
+                        <label data-i18n="form_name">Имя</label>
+                        <input type="text" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="form_phone">Номер телефона</label>
+                        <input type="tel" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="form_date">Дата игры</label>
+                        <input type="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="form_players">Количество игроков</label>
+                        <input type="number" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="form_wishes">Пожелания (по желанию)</label>
+                        <textarea></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn" data-i18n="form_submit">ОТПРАВИТЬ</button>
+                </form>
+            </div>
+            <div class="thank-you" id="thankYou">
+                <h3 data-i18n="thank_title">СПАСИБО!</h3>
+                <p data-i18n="thank_text">Ваша заявка успешно отправлена. Мы свяжемся с вами в ближайшее время.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING BUTTONS -->
+    <div class="floating-buttons">
+        <a href="https://t.me/tilloew7" target="_blank" class="float-btn telegram">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18 1.897-.962 6.502-1.359 8.627-.168.9-.5 1.201-.82 1.23-.697.064-1.226-.461-1.901-.903-1.056-.692-1.653-1.123-2.678-1.799-1.185-.781-.417-1.21.258-1.911.177-.184 3.247-2.977 3.307-3.23.007-.032.015-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.139-5.062 3.345-.479.329-.913.489-1.302.481-.428-.009-1.252-.242-1.865-.442-.751-.244-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.831-2.529 6.998-3.015 3.333-1.386 4.025-1.627 4.477-1.635.099-.002.321.023.465.141.121.099.154.232.17.325.015.093.034.305.019.471z"/></svg>
+        </a>
+        <a href="https://wa.me/992200305172" target="_blank" class="float-btn whatsapp">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        </a>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-brand">
+            <div class="footer-logo">A</div>
+            <div class="footer-text">Website developed by <span>AnuShervon</span></div>
+        </div>
+        <div class="footer-text">© 2026 PAINTBALL.VIP</div>
+    </footer>
+
+    <script>
+        // Translations
+        const translations = {
+            ru: {
+                nav_games: 'ИГРЫ',
+                nav_pricing: 'ТАРИФЫ',
+                nav_gallery: 'ГАЛЕРЕЯ',
+                nav_reviews: 'ОТЗЫВЫ',
+                nav_contacts: 'КОНТАКТЫ',
+                nav_about: 'О НАС',
+                hero_subtitle: 'ПОЧУВСТВУЙ СЕБЯ ПОБЕДИТЕЛЕМ',
+                hero_btn: 'ЗАБРОНИРОВАТЬ',
+                games_title: 'НАШИ ИГРЫ',
+                games_subtitle: 'Выбери свой стиль боя',
+                game1_title: 'ЗАХВАТ ФЛАГА',
+                game1_desc: 'Командная игра на захват флага противника',
+                game2_title: 'ДЕТМАТЧ',
+                game2_desc: 'Каждый сам за себя. Последний выживший побеждает',
+                game3_title: 'КОМАНДНЫЙ БОЙ',
+                game3_desc: 'Тактические сражения команда на команду',
+                pricing_title: 'ТАРИФЫ',
+                pricing_subtitle: 'Выбери подходящий пакет',
+                price1_name: 'СТАНДАРТ',
+                price1_period: '1 час игры',
+                price1_f1: 'Аренда маркера',
+                price1_f2: 'Маска и защита',
+                price1_f3: '100 шаров',
+                price1_f4: 'Инструктаж',
+                price2_name: 'ПРЕМИУМ',
+                price2_period: '3 часа игры',
+                price2_f1: 'Аренда маркера',
+                price2_f2: 'Полная экипировка',
+                price2_f3: '300 шаров',
+                price2_f4: 'Инструктор',
+                price2_f5: 'Фото/видео съёмка',
+                price3_name: 'VIP',
+                price3_period: 'Весь день',
+                price3_f1: 'Премиум маркер',
+                price3_f2: 'Полная экипировка',
+                price3_f3: 'Безлимит шаров',
+                price3_f4: 'Персональный инструктор',
+                price3_f5: 'Фото/видео + монтаж',
+                price3_f6: 'Напитки и снеки',
+                book_btn: 'ЗАБРОНИРОВАТЬ',
+                gallery_title: 'ГАЛЕРЕЯ',
+                gallery_subtitle: 'Моменты наших игр',
+                reviews_title: 'ОТЗЫВЫ',
+                reviews_subtitle: 'Что говорят наши клиенты',
+                review1_text: '"Невероятные эмоции! Лучший пейнтбольный клуб в Душанбе. Обязательно вернёмся!"',
+                review2_text: '"Отличная организация, профессиональные инструкторы. Провели день рождения — все в восторге!"',
+                review3_text: '"Крутая атмосфера, современное оборудование. Рекомендую всем любителям экстрима!"',
+                about_title: 'О НАС',
+                about_p1: 'PAINTBALL.VIP — premier пейнтбольный клуб в Душанбе. Мы предлагаем незабываемые эмоции и адреналин для каждого.',
+                about_p2: 'Наш клуб оснащён современным оборудованием, профессиональными инструкторами и уникальными игровыми зонами.',
+                about_p3: 'Работаем 24/7 по предварительной записи. Адрес: Цирк, ориентир — супермаркет «Би-1».',
+                contacts_title: 'КОНТАКТЫ',
+                contacts_subtitle: 'Свяжитесь с нами',
+                contacts_address_label: 'АДРЕС',
+                contacts_address: 'Цирк, ориентир: супермаркет «Би-1»',
+                contacts_hours_label: 'ГРАФИК РАБОТЫ',
+                contacts_hours: 'По записи 24/7',
+                contacts_phone_label: 'ТЕЛЕФОН',
+                booking_title: 'БРОНИРОВАНИЕ',
+                form_name: 'Имя',
+                form_phone: 'Номер телефона',
+                form_date: 'Дата игры',
+                form_players: 'Количество игроков',
+                form_wishes: 'Пожелания (по желанию)',
+                form_submit: 'ОТПРАВИТЬ',
+                thank_title: 'СПАСИБО!',
+                thank_text: 'Ваша заявка успешно отправлена. Мы свяжемся с вами в ближайшее время.'
+            },
+            tj: {
+                nav_games: 'БОЗӢҲО',
+                nav_pricing: 'НАРХНОМА',
+                nav_gallery: 'ГАЛЕРЕЯ',
+                nav_reviews: 'ТАФСИРҲО',
+                nav_contacts: 'ТАМОС',
+                nav_about: 'ДОРБОРАИ МО',
+                hero_subtitle: 'ХУДРО ҒОЛИБ ҲИС КУНЕД',
+                hero_btn: 'БАНД КУНЕД',
+                games_title: 'БОЗҲОИ МО',
+                games_subtitle: 'Услуби ҷанги худро интихоб кунед',
+                game1_title: 'ГИРИФТАНИ ПАРЧАМ',
+                game1_desc: 'Бозии дастӣ барои гирифтани парчами рақиб',
+                game2_title: 'ДЕТМАТЧ',
+                game2_desc: 'Ҳар кас барои худ. Охирин зинда монда ғолиб мешавад',
+                game3_title: 'ҶАНГИ ДАСТӢ',
+                game3_desc: 'Ҷангҳои тактикӣ даста ба даста',
+                pricing_title: 'НАРХНОМА',
+                pricing_subtitle: 'Бастаи мувофиқро интихоб кунед',
+                price1_name: 'СТАНДАРТ',
+                price1_period: '1 соат бозӣ',
+                price1_f1: 'Иҷораи маркер',
+                price1_f2: 'Ниқоб ва ҳимоя',
+                price1_f3: '100 тӯб',
+                price1_f4: 'Дастур',
+                price2_name: 'ПРЕМИУМ',
+                price2_period: '3 соат бозӣ',
+                price2_f1: 'Иҷораи маркер',
+                price2_f2: 'Таҷҳизоти пурра',
+                price2_f3: '300 тӯб',
+                price2_f4: 'Инструктор',
+                price2_f5: 'Сурат/видео',
+                price3_name: 'VIP',
+                price3_period: 'Тамоми рӯз',
+                price3_f1: 'Маркери премиум',
+                price3_f2: 'Таҷҳизоти пурра',
+                price3_f3: 'Тӯбҳои беохир',
+                price3_f4: 'Инструктори шахсӣ',
+                price3_f5: 'Сурат/видео + монтаж',
+                price3_f6: 'Нӯшокиҳо ва хӯрок',
+                book_btn: 'БАНД КУНЕД',
+                gallery_title: 'ГАЛЕРЕЯ',
+                gallery_subtitle: 'Лаҳзаҳои бозиҳои мо',
+                reviews_title: 'ТАФСИРҲО',
+                reviews_subtitle: 'Муштариёни мо чӣ мегӯянд',
+                review1_text: '"Эҳсосоти боваринакарданӣ! Беҳтарин клуби пейнтбол дар Душанбе. Ҳатман бармегардем!"',
+                review2_text: '"Ташкилоти аъло, инструкторҳои касбӣ. Рӯзи таваллуд гузаронидем — ҳама хушҳол!"',
+                review3_text: '"Муҳити аъло, таҷҳизоти муосир. Ба ҳама дӯстдорони экстрим тавсия медиҳам!"',
+                about_title: 'ДОРБОРАИ МО',
+                about_p1: 'PAINTBALL.VIP — клуби пешбари пейнтбол дар Душанбе. Мо эҳсосоти фаромӯшнашаванда ва адреналинро барои ҳар кас пешниҳод мекунем.',
+                about_p2: 'Клуби мо бо таҷҳизоти муосир, инструкторҳои касбӣ ва минтақаҳои бозии беназир муҷаҳҳаз аст.',
+                about_p3: 'Мо 24/7 бо сабқи пешакӣ кор мекунем. Суроға: Сирк, нишона — супермаркети «Би-1».',
+                contacts_title: 'ТАМОС',
+                contacts_subtitle: 'Бо мо тамос гиред',
+                contacts_address_label: 'СУРОҒА',
+                contacts_address: 'Сирк, нишона: супермаркети «Би-1»',
+                contacts_hours_label: 'ВАҚТИ КОР',
+                contacts_hours: 'Бо сабқ 24/7',
+                contacts_phone_label: 'ТЕЛЕФОН',
+                booking_title: 'БАНДКУНӢ',
+                form_name: 'Ном',
+                form_phone: 'Рақами телефон',
+                form_date: 'Санаи бозӣ',
+                form_players: 'Шумораи бозигарон',
+                form_wishes: 'Орзуҳо (ихтиёрӣ)',
+                form_submit: 'ФИРИСТОДАН',
+                thank_title: 'ТАШАККУР!',
+                thank_text: 'Дархости шумо бомуваффақият фиристода шуд. Мо ба наздикӣ бо шумо тамос мегирем.'
+            },
+            en: {
+                nav_games: 'GAMES',
+                nav_pricing: 'PRICING',
+                nav_gallery: 'GALLERY',
+                nav_reviews: 'REVIEWS',
+                nav_contacts: 'CONTACTS',
+                nav_about: 'ABOUT US',
+                hero_subtitle: 'FEEL LIKE A WINNER',
+                hero_btn: 'BOOK NOW',
+                games_title: 'OUR GAMES',
+                games_subtitle: 'Choose your battle style',
+                game1_title: 'CAPTURE THE FLAG',
+                game1_desc: 'Team game to capture the enemy flag',
+                game2_title: 'DEATHMATCH',
+                game2_desc: 'Every man for himself. Last one standing wins',
+                game3_title: 'TEAM BATTLE',
+                game3_desc: 'Tactical team vs team battles',
+                pricing_title: 'PRICING',
+                pricing_subtitle: 'Choose your package',
+                price1_name: 'STANDARD',
+                price1_period: '1 hour play',
+                price1_f1: 'Marker rental',
+                price1_f2: 'Mask and protection',
+                price1_f3: '100 balls',
+                price1_f4: 'Briefing',
+                price2_name: 'PREMIUM',
+                price2_period: '3 hours play',
+                price2_f1: 'Marker rental',
+                price2_f2: 'Full equipment',
+                price2_f3: '300 balls',
+                price2_f4: 'Instructor',
+                price2_f5: 'Photo/video shooting',
+                price3_name: 'VIP',
+                price3_period: 'All day',
+                price3_f1: 'Premium marker',
+                price3_f2: 'Full equipment',
+                price3_f3: 'Unlimited balls',
+                price3_f4: 'Personal instructor',
+                price3_f5: 'Photo/video + editing',
+                price3_f6: 'Drinks and snacks',
+                book_btn: 'BOOK NOW',
+                gallery_title: 'GALLERY',
+                gallery_subtitle: 'Moments from our games',
+                reviews_title: 'REVIEWS',
+                reviews_subtitle: 'What our clients say',
+                review1_text: '"Incredible emotions! The best paintball club in Dushanbe. We will definitely come back!"',
+                review2_text: '"Great organization, professional instructors. We had a birthday party — everyone was thrilled!"',
+                review3_text: '"Cool atmosphere, modern equipment. I recommend it to all extreme lovers!"',
+                about_title: 'ABOUT US',
+                about_p1: 'PAINTBALL.VIP is the premier paintball club in Dushanbe. We offer unforgettable emotions and adrenaline for everyone.',
+                about_p2: 'Our club is equipped with modern equipment, professional instructors and unique game zones.',
+                about_p3: 'We work 24/7 by appointment. Address: Circus, landmark — "Bi-1" supermarket.',
+                contacts_title: 'CONTACTS',
+                contacts_subtitle: 'Get in touch with us',
+                contacts_address_label: 'ADDRESS',
+                contacts_address: 'Circus, landmark: "Bi-1" supermarket',
+                contacts_hours_label: 'WORKING HOURS',
+                contacts_hours: 'By appointment 24/7',
+                contacts_phone_label: 'PHONE',
+                booking_title: 'BOOKING',
+                form_name: 'Name',
+                form_phone: 'Phone number',
+                form_date: 'Game date',
+                form_players: 'Number of players',
+                form_wishes: 'Wishes (optional)',
+                form_submit: 'SUBMIT',
+                thank_title: 'THANK YOU!',
+                thank_text: 'Your request has been successfully submitted. We will contact you soon.'
+            }
+        };
+
+        let currentLang = 'ru';
+
+        // Preloader
+        window.addEventListener('load', () => {
+            const container = document.getElementById('splatterContainer');
+            const colors = ['#ff2d2d', '#ff6b00', '#ffcc00', '#00ff88', '#0088ff'];
+            for (let i = 0; i < 10; i++) {
+                const splatter = document.createElement('div');
+                splatter.className = 'splatter';
+                const size = Math.random() * 60 + 30;
+                splatter.style.width = size + 'px';
+                splatter.style.height = size + 'px';
+                splatter.style.background = colors[Math.floor(Math.random() * colors.length)];
+                splatter.style.left = Math.random() * 100 + '%';
+                splatter.style.top = Math.random() * 100 + '%';
+                splatter.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(splatter);
+            }
+
+            setTimeout(() => {
+                document.getElementById('preloader').classList.add('hidden');
+            }, 4000);
+        });
+
+        // Header scroll
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            if (window.scrollY > 100) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Burger menu - FIXED
+        const burgerMenu = document.getElementById('burgerMenu');
+        const navOverlay = document.getElementById('navOverlay');
+
+        function toggleMenu() {
+            burgerMenu.classList.toggle('active');
+            navOverlay.classList.toggle('active');
+        }
+
+        burgerMenu.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleMenu();
+        });
+
+        burgerMenu.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleMenu();
+            }
+        });
+
+        // Close nav on link click
+        document.querySelectorAll('.nav-menu a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                burgerMenu.classList.remove('active');
+                navOverlay.classList.remove('active');
+                const targetId = this.getAttribute('href');
+                const targetEl = document.querySelector(targetId);
+                if (targetEl) {
+                    setTimeout(() => {
+                        targetEl.scrollIntoView({ behavior: 'smooth' });
+                    }, 300);
+                }
+            });
+        });
+
+        // Close nav when clicking on overlay background
+        navOverlay.addEventListener('click', function(e) {
+            if (e.target === navOverlay) {
+                burgerMenu.classList.remove('active');
+                navOverlay.classList.remove('active');
+            }
+        });
+
+        // Language switcher
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentLang = this.dataset.lang;
+                updateTranslations();
+            });
+        });
+
+        function updateTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.dataset.i18n;
+                if (translations[currentLang][key]) {
+                    el.textContent = translations[currentLang][key];
+                }
+            });
+        }
+
+        // Booking modal
+        function openBooking() {
+            document.getElementById('bookingModal').classList.add('active');
+            document.getElementById('bookingForm').style.display = 'block';
+            document.getElementById('thankYou').classList.remove('active');
+        }
+
+        function closeBooking() {
+            document.getElementById('bookingModal').classList.remove('active');
+        }
+
+        function submitBooking(e) {
+            e.preventDefault();
+            document.getElementById('bookingForm').style.display = 'none';
+            document.getElementById('thankYou').classList.add('active');
+            setTimeout(() => {
+                closeBooking();
+                e.target.reset();
+            }, 3000);
+        }
+
+        // Close modal on overlay click
+        document.getElementById('bookingModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeBooking();
+            }
+        });
+
+        // Scroll animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
+
